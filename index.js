@@ -193,9 +193,9 @@ if (require.main === module) {
       {
         data,
         size: 1024,
-        dotColor: "#000",
-        eyeColor: "#000",
-        eyePupilColor: "#000",
+        dotColor: "#9c0c0c",
+        eyeColor: "#647e86",
+        eyePupilColor: "#3109a8",
         logoBuffer,
       },
       out,
