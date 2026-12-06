@@ -10,19 +10,66 @@ npm install
 
 ## Tarayıcıda kullanım (index.html)
 
-`index.html` dosyasını tarayıcıda açman yeterli; kurulum gerektirmez. QR kütüphanesi CDN'den (jsDelivr) yüklendiği için ilk açılışta internet bağlantısı gerekir.
+`index.html` dosyasını tarayıcıda açman yeterli; kurulum gerektirmez. QR kütüphanesi (`qrcode-generator` 1.5.2) CDN'den (jsDelivr) yüklendiği için ilk açılışta internet bağlantısı gerekir.
 
-1. Veriyi (metin veya URL) yaz.
-2. Nokta şekli, renk paleti, nokta/göz/arka plan renkleri ve boyutu seç.
-3. İstersen **Arka planı şeffaf yap** kutusunu işaretle.
-4. İstersen bir logo dosyası seç ve **Logo boyutu** kaydırıcısıyla boyutunu ayarla. **Logoyu kaldır** ile logoyu silebilirsin.
-5. Her değişiklikte önizleme güncellenir. Beğenince **PNG indir** veya **SVG indir** ile kaydet.
+Her değişiklik önizlemeye anında yansır. Beğenince **PNG**, **JPG** veya **SVG** olarak indirebilirsin.
 
-Notlar:
+### Veri ve kodlama
 
-- Şeffaf arka plan yalnızca indirilen dosyalarda görünür; önizleme her zaman beyaz kart üzerinde gösterilir.
-- Veri çok uzunsa QR koda sığmayabilir; uyarı mesajı çıkar, daha kısa bir metin dene.
-- PNG boyutu, seçilen "Boyut" değeriyle aynıdır (512, 1024 veya 2048 px).
+- **Metin / URL:** QR koda gömülecek veri. Baş ve son boşluklar silinir.
+- **Kodlama modu:** Varsayılan *Otomatik* veriye bakıp en kompakt modu seçer (yalnız rakam → Sayısal, büyük harf/rakam/`$%*+-./:` → Alfanümerik, diğer her şey → Byte). Kanji (Shift-JIS) yalnızca bu modda seçilir.
+- **Hata düzeltme (L/M/Q/H):** Yüksek seviye QR'ın bir kısmı kirlense de okunmasını sağlar, ama daha fazla yer kaplar. Logo eklediğinde H önerilir.
+- **Sürüm (1–40):** Varsayılan *Otomatik*; kütüphane veriye göre en küçük sürümü seçer. Elle seçersen QR'ın boyutu (modül sayısı) sabitlenir.
+
+Türkçe karakterler (ş, ğ, ı, ö, ü…) Byte modunda UTF-8 ile kodlanır.
+
+### Şekil
+
+- **Boyut:** 512, 1024 veya 2048 px. PNG ve JPG bu boyutta üretilir.
+- **Kenar boşluğu:** 0–10 modül arası (varsayılan 4).
+- **Nokta şekli:** Yuvarlak, yuvarlatılmış kare veya kare.
+- **Nokta boyutu:** Hücreye göre %40–%100.
+- **Göz şekli:** Yuvarlak veya kare. Göz çerçeve ve merkez renkleri ayrıca seçilir.
+
+### Renk
+
+- **Tek renk:** Tüm noktalar aynı renk.
+- **Gradyan (doğrusal):** Renk listesi boyunca açıyla geçiş (0–360°).
+- **Gradyan (radyal):** Merkezden dışa doğru geçiş.
+- **Palet:** Her nokta listeden bir renk alır. Dağılım seçenekleri:
+  - *Sıralı:* Okuma sırasına göre döner.
+  - *Satır / Sütun bazlı:* Her satır ya da sütun bir renk.
+  - *Merkezden uzaklığa göre:* Renkler halka halka dağılır.
+  - *Rastgele:* Tohum (seed) değerine göre. Aynı tohum her zaman aynı görünümü üretir.
+
+Renk listesinde en fazla 12 renk olabilir; **Hazır palet** menüsünden üç hazır paletten birini seçebilirsin. Göz renkleri renk listesinden etkilenmez; kendi seçicileriyle ayarlanır.
+
+### Logo
+
+- Logo dosyasını seç; boyutunu (%10–%30) ve şeklini (daire/kare) ayarla.
+- **Logo etrafında halka:** Logonun çevresinde arka plan renginde bir boşluk bırakır.
+- **Logoyu kaldır** ile logoyu silebilirsin.
+
+### Arka plan
+
+- Arka plan rengi ve **Arka planı şeffaf yap** seçeneği. Şeffaf arka plan yalnızca indirilen PNG ve SVG dosyalarında görünür; önizleme her zaman beyaz kart üzerinde gösterilir.
+- JPG şeffaflığı desteklemez; JPG indirirken arka plan rengi kullanılır.
+
+### Çıktı ve erişilebilirlik
+
+- **Alt metin:** Ekran okuyucuların okuyacağı açıklama.
+- **Başlık:** SVG'nin başlığı.
+- **SVG ölçeklenebilir:** İşaretlenirse SVG'de sabit boyut yazılmaz; web sayfasında her boyutta ölçeklenir. PNG ve JPG boyutları etkilenmez.
+
+### Uyarılar
+
+- Veri seçilen sürüm ve hata düzeltme seviyesine sığmazsa uyarı çıkar. Sürümü *Otomatik* yap veya hata düzeltmeyi düşür.
+- Sayısal modda harf, Alfanümerik modda küçük harf gibi uymayan veriler için uyarı çıkar. Modu *Otomatik* yap.
+- Veriler çok uzunsa, yüksek hata düzeltme ile QR çok büyük olur; daha kısa bir metin dene.
+
+### Varsayılanlara dön
+
+**Varsayılanlara dön** tüm ayarları ve renk listesini başlangıç durumuna getirir; yüklenen logo da silinir.
 
 ## Komut satırı kullanımı
 

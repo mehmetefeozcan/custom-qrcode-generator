@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>QR Generator</title>
     <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
       body {
         font-family: system-ui, sans-serif;
         margin: 0;
@@ -12,14 +18,15 @@
         color: #111;
       }
       main {
-        max-width: 960px;
+        max-width: 1000px;
         margin: 0 auto;
         padding: 24px;
         display: grid;
-        grid-template-columns: 320px 1fr;
+        grid-template-columns: 360px 1fr;
         gap: 24px;
+        align-items: start;
       }
-      @media (max-width: 720px) {
+      @media (max-width: 760px) {
         main {
           grid-template-columns: 1fr;
         }
@@ -28,39 +35,74 @@
       .preview {
         background: #fff;
         border-radius: 12px;
-        padding: 20px;
+        padding: 16px 20px;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-      }
-      label {
-        display: block;
-        font-size: 14px;
-        margin-top: 12px;
-      }
-      input[type="text"],
-      select {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 8px;
-        margin-top: 4px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-      }
-      input[type="range"] {
-        width: 100%;
-      }
-      input[type="color"] {
-        width: 48px;
-        height: 32px;
-        padding: 0;
-        border: none;
-        background: none;
-        vertical-align: middle;
       }
       .preview {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 16px;
+        position: sticky;
+        top: 24px;
+      }
+      fieldset {
+        border: 1px solid #e4e4e7;
+        border-radius: 8px;
+        margin: 0 0 12px;
+        padding: 4px 12px 10px;
+      }
+      legend {
+        font-weight: 600;
+        font-size: 14px;
+        padding: 0 6px;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+      input[type="text"],
+      input[type="number"],
+      input[type="range"],
+      select,
+      textarea {
+        width: 100%;
+        margin-top: 4px;
+        font: inherit;
+        font-size: 14px;
+      }
+      input[type="text"],
+      input[type="number"],
+      select,
+      textarea {
+        padding: 6px 8px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      textarea {
+        resize: vertical;
+      }
+      input[type="color"] {
+        width: 44px;
+        height: 30px;
+        padding: 0;
+        border: none;
+        background: none;
+        vertical-align: middle;
+      }
+      .box {
+        margin-top: 4px;
+      }
+      .colorRow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .colorRow button {
+        padding: 4px 10px;
+        margin: 0;
       }
       #out {
         width: 100%;
@@ -74,6 +116,8 @@
       .buttons {
         display: flex;
         gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
       }
       button {
         padding: 10px 16px;
@@ -82,7 +126,7 @@
         background: #111;
         color: #fff;
         cursor: pointer;
-        margin-top: 12px;
+        margin-top: 8px;
       }
       button.secondary {
         background: #e4e4e7;
@@ -97,57 +141,202 @@
         font-size: 14px;
         min-height: 1em;
         margin: 0;
+        text-align: center;
       }
     </style>
   </head>
   <body>
     <main>
       <form id="form">
-        <label
-          >Veri (metin / URL)
-          <input type="text" id="data" value="https://google.com" />
-        </label>
-        <label
-          >Nokta şekli
-          <select id="dotType">
-            <option value="dot">Yuvarlak</option>
-            <option value="square">Kare</option>
-          </select>
-        </label>
-        <label
-          ><input type="checkbox" id="usePalette" /> Renk paleti kullan</label
-        >
-        <label
-          >Nokta rengi <input type="color" id="dotColor" value="#000000"
-        /></label>
-        <label
-          >Göz rengi <input type="color" id="eyeColor" value="#000000"
-        /></label>
-        <label
-          >Arka plan <input type="color" id="bgColor" value="#ffffff"
-        /></label>
-        <label
-          ><input type="checkbox" id="transparent" /> Arka planı şeffaf
-          yap</label
-        >
-        <label
-          >Boyut
-          <select id="size">
-            <option value="512">512 px</option>
-            <option value="1024" selected>1024 px</option>
-            <option value="2048">2048 px</option>
-          </select>
-        </label>
-        <label
-          >Logo
-          <input type="file" id="logo" accept="image/*" />
-        </label>
-        <label
-          >Logo boyutu: <span id="ratioVal">22</span>%
-          <input type="range" id="logoRatio" min="10" max="30" value="22" />
-        </label>
-        <button type="button" class="secondary" id="clearLogo">
-          Logoyu kaldır
+        <fieldset>
+          <legend>Veri ve kodlama</legend>
+          <label
+            >Metin / URL
+            <textarea id="data" rows="3">https://google.com</textarea>
+          </label>
+          <label
+            >Kodlama modu
+            <select id="mode">
+              <option value="auto" selected>Otomatik</option>
+              <option value="Byte">Byte</option>
+              <option value="Numeric">Sayısal (Numeric)</option>
+              <option value="Alphanumeric">Alfanümerik</option>
+              <option value="Kanji">Kanji (Shift-JIS)</option>
+            </select>
+          </label>
+          <label
+            >Hata düzeltme
+            <select id="ecl">
+              <option value="L">L (~%7)</option>
+              <option value="M">M (~%15)</option>
+              <option value="Q">Q (~%25)</option>
+              <option value="H" selected>H (~%30)</option>
+            </select>
+          </label>
+          <label
+            >Sürüm (boyut)
+            <select id="typeNumber"></select>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Şekil</legend>
+          <label
+            >Boyut
+            <select id="size">
+              <option value="512">512 px</option>
+              <option value="1024" selected>1024 px</option>
+              <option value="2048">2048 px</option>
+            </select>
+          </label>
+          <label
+            >Kenar boşluğu: <span id="marginVal">4</span> modül
+            <input type="range" id="margin" min="0" max="10" value="4" />
+          </label>
+          <label
+            >Nokta şekli
+            <select id="dotShape">
+              <option value="dot" selected>Yuvarlak</option>
+              <option value="rounded">Yuvarlatılmış kare</option>
+              <option value="square">Kare</option>
+            </select>
+          </label>
+          <label
+            >Nokta boyutu: <span id="dotScaleVal">78</span>%
+            <input type="range" id="dotScale" min="40" max="100" value="78" />
+          </label>
+          <label
+            >Göz şekli
+            <select id="eyeShape">
+              <option value="rounded" selected>Yuvarlak</option>
+              <option value="square">Kare</option>
+            </select>
+          </label>
+          <label
+            >Göz çerçeve rengi
+            <input type="color" id="eyeColor" value="#000000"
+          /></label>
+          <label
+            >Göz merkez rengi
+            <input type="color" id="pupilColor" value="#000000"
+          /></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Renk</legend>
+          <label
+            >Renk modu
+            <select id="colorMode">
+              <option value="solid" selected>Tek renk</option>
+              <option value="linear">Gradyan (doğrusal)</option>
+              <option value="radial">Gradyan (radyal)</option>
+              <option value="palette">Palet (noktalar farklı renkte)</option>
+            </select>
+          </label>
+
+          <div id="solidBox" class="box">
+            <label
+              >Nokta rengi <input type="color" id="dotColor" value="#000000"
+            /></label>
+          </div>
+
+          <div id="listBox" class="box" hidden>
+            <label
+              >Hazır palet
+              <select id="preset">
+                <option value="custom" selected>Özel</option>
+                <option value="original">
+                  Turuncu · kırmızı · yeşil · sarı
+                </option>
+                <option value="ocean">Okyanus</option>
+                <option value="sunset">Gün batımı</option>
+              </select>
+            </label>
+            <label>Renkler</label>
+            <div id="colorList"></div>
+            <button type="button" class="secondary" id="addColor">
+              + Renk ekle
+            </button>
+
+            <div id="angleBox" hidden>
+              <label
+                >Açı: <span id="angleVal">45</span>°
+                <input type="range" id="angle" min="0" max="360" value="45" />
+              </label>
+            </div>
+
+            <div id="paletteBox" hidden>
+              <label
+                >Dağılım
+                <select id="distribution">
+                  <option value="seq" selected>Sıralı (okuma sırası)</option>
+                  <option value="row">Satır bazlı</option>
+                  <option value="col">Sütun bazlı</option>
+                  <option value="radial">Merkezden uzaklığa göre</option>
+                  <option value="random">Rastgele</option>
+                </select>
+              </label>
+              <div id="seedBox" hidden>
+                <label
+                  >Rastgele tohum (aynı sayı = aynı görünüm)
+                  <input type="number" id="seed" value="1" min="1" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <label
+            >Arka plan <input type="color" id="bgColor" value="#ffffff"
+          /></label>
+          <label
+            ><input type="checkbox" id="transparent" /> Arka planı şeffaf
+            yap</label
+          >
+        </fieldset>
+
+        <fieldset>
+          <legend>Logo</legend>
+          <label
+            >Logo dosyası <input type="file" id="logo" accept="image/*"
+          /></label>
+          <label
+            >Logo boyutu: <span id="logoRatioVal">22</span>%
+            <input type="range" id="logoRatio" min="10" max="30" value="22" />
+          </label>
+          <label
+            >Logo şekli
+            <select id="logoShape">
+              <option value="circle" selected>Daire</option>
+              <option value="square">Kare</option>
+            </select>
+          </label>
+          <label
+            ><input type="checkbox" id="logoRing" checked /> Logo etrafında
+            halka</label
+          >
+          <button type="button" class="secondary" id="clearLogo">
+            Logoyu kaldır
+          </button>
+        </fieldset>
+
+        <fieldset>
+          <legend>Çıktı ve erişilebilirlik</legend>
+          <label
+            >Alt metin (ekran okuyucu için)
+            <input type="text" id="alt" />
+          </label>
+          <label
+            >Başlık
+            <input type="text" id="title" />
+          </label>
+          <label
+            ><input type="checkbox" id="scalable" /> SVG ölçeklenebilir (sabit
+            boyut yok)</label
+          >
+        </fieldset>
+
+        <button type="button" class="secondary" id="reset">
+          Varsayılanlara dön
         </button>
       </form>
 
@@ -156,6 +345,7 @@
         <p class="msg" id="msg"></p>
         <div class="buttons">
           <button type="button" id="dlPng" disabled>PNG indir</button>
+          <button type="button" id="dlJpg" disabled>JPG indir</button>
           <button type="button" class="secondary" id="dlSvg" disabled>
             SVG indir
           </button>
@@ -163,28 +353,59 @@
       </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+    <!-- qrcode-generator 1.5.2: ana kütüphane + Kanji (Shift-JIS) desteği -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.2/qrcode.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.2/qrcode_SJIS.js"></script>
     <script>
-      // SVG-START
-      const DOT_PALETTE = ["#FFA500", "#FF0000", "#008000", "#FFFF00"];
-      const DOT_SCALE = 0.78,
-        LOGO_PADDING = 0.18,
-        MARGIN = 4;
+      // SJIS dosyası stringToBytes'ı değiştirir; Byte modunda Türkçe karakterler için UTF-8'e geri al
+      if (typeof qrcode !== "undefined") {
+        qrcode.stringToBytes = (s) => Array.from(new TextEncoder().encode(s));
+      }
 
-      // o: { data, size, dotType, dotColor, eyeColor, bgColor, usePalette, logo (data URL|null), logoRatio }
+      // SVG-START
+      const LOGO_PADDING = 0.18;
+
+      // Tohumlu rastgele sayı üreteci (aynı tohum = aynı dağılım)
+      function mulberry32(a) {
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const esc = (s) =>
+        s.replace(
+          /[&<>"']/g,
+          (ch) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&apos;",
+            })[ch],
+        );
+
+      // o: { data, mode, ecl, typeNumber, size, margin, dotShape, dotScale, eyeShape, eyeColor, pupilColor,
+      //      colorMode, dotColor, colors[], angle, distribution, seed, bgColor, transparent,
+      //      logo (data URL|null), logoRatio, logoShape, logoRing, alt, title, scalable }
       function buildSvg(o) {
-        const qr = qrcode(0, "H");
-        qr.addData(o.data);
+        const qr = qrcode(o.typeNumber, o.ecl);
+        qr.addData(o.data, o.mode);
         qr.make();
         const count = qr.getModuleCount();
-        const cell = o.size / (count + MARGIN * 2);
-        const offset = MARGIN * cell;
+        const cell = o.size / (count + o.margin * 2);
+        const offset = o.margin * cell;
         const coord = (p) => offset + p * cell + cell / 2;
         const pos = (p) => offset + p * cell;
         const center = o.size / 2;
 
         const logoR = o.logo ? (o.size * o.logoRatio) / 2 : 0;
-        const clearR = logoR ? logoR * (1 + LOGO_PADDING) + cell * 0.5 : 0;
+        const ringR = logoR * (1 + LOGO_PADDING);
+        const clearR = logoR ? ringR + cell * 0.5 : 0;
         const eyes = [
           { r: 0, c: 0 },
           { r: 0, c: count - 7 },
@@ -199,63 +420,115 @@
           return Math.sqrt(dx * dx + dy * dy) <= clearR;
         };
 
+        // Yuvarlak köşeli dikdörtgen yolu (evenodd ile delik açmak için)
+        const rrPath = (x, y, w, h, r) =>
+          `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+        const shapeEl = (shape, r, attrs) =>
+          shape === "square"
+            ? `<rect x="${(center - r).toFixed(2)}" y="${(center - r).toFixed(2)}" width="${(2 * r).toFixed(2)}" height="${(2 * r).toFixed(2)}" ${attrs}/>`
+            : `<circle cx="${center}" cy="${center}" r="${r.toFixed(2)}" ${attrs}/>`;
+
+        // Renk listesi: gradyan durakları eşit aralıklı
+        const n = o.colors.length;
+        const stops = o.colors
+          .map(
+            (c, i) =>
+              `<stop offset="${n === 1 ? 0 : (i / (n - 1)).toFixed(3)}" stop-color="${c}"/>`,
+          )
+          .join("");
+        let defs = "";
+        if (o.colorMode === "linear") {
+          const a = (o.angle * Math.PI) / 180;
+          const dx = (Math.cos(a) * o.size) / 2,
+            dy = (Math.sin(a) * o.size) / 2;
+          defs += `<linearGradient id="dotGrad" gradientUnits="userSpaceOnUse" x1="${(center - dx).toFixed(2)}" y1="${(center - dy).toFixed(2)}" x2="${(center + dx).toFixed(2)}" y2="${(center + dy).toFixed(2)}">${stops}</linearGradient>`;
+        } else if (o.colorMode === "radial") {
+          defs += `<radialGradient id="dotGrad" gradientUnits="userSpaceOnUse" cx="${center}" cy="${center}" r="${center}">${stops}</radialGradient>`;
+        }
+        if (logoR)
+          defs += `<clipPath id="logoClip">${shapeEl(o.logoShape, logoR, "")}</clipPath>`;
+
+        // Palet modunda her noktanın rengi dağılım kuralına göre seçilir
+        const rng = mulberry32(o.seed);
+        const paletteIndex = (r, c, idx) => {
+          switch (o.distribution) {
+            case "row":
+              return r % n;
+            case "col":
+              return c % n;
+            case "radial":
+              return (
+                Math.floor(
+                  Math.hypot(coord(c) - center, coord(r) - center) / cell,
+                ) % n
+              );
+            case "random":
+              return Math.floor(rng() * n);
+            default:
+              return idx % n;
+          }
+        };
+
+        const isGradient = o.colorMode === "linear" || o.colorMode === "radial";
+        const s = cell * o.dotScale,
+          half = s / 2;
         let dots = "",
           idx = 0;
-        const s = cell * DOT_SCALE,
-          half = s / 2;
         for (let r = 0; r < count; r++) {
           for (let c = 0; c < count; c++) {
             if (!qr.isDark(r, c) || inEye(r, c) || underLogo(r, c)) continue;
-            const color = o.usePalette
-              ? DOT_PALETTE[idx % DOT_PALETTE.length]
-              : o.dotColor;
+            const color =
+              o.colorMode === "palette"
+                ? o.colors[paletteIndex(r, c, idx)]
+                : isGradient
+                  ? "url(#dotGrad)"
+                  : o.dotColor;
             const x = coord(c),
               y = coord(r);
             dots +=
-              o.dotType === "square"
-                ? `<rect x="${(x - half).toFixed(2)}" y="${(y - half).toFixed(2)}" width="${s.toFixed(2)}" height="${s.toFixed(2)}" fill="${color}"/>`
-                : `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${half.toFixed(2)}" fill="${color}"/>`;
+              o.dotShape === "dot"
+                ? `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${half.toFixed(2)}" fill="${color}"/>`
+                : `<rect x="${(x - half).toFixed(2)}" y="${(y - half).toFixed(2)}" width="${s.toFixed(2)}" height="${s.toFixed(2)}" rx="${(o.dotShape === "rounded" ? s * 0.3 : 0).toFixed(2)}" fill="${color}"/>`;
             idx++;
           }
         }
 
-        const rr = (x, y, w, h, rx, fill) =>
-          `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${rx.toFixed(2)}" fill="${fill}"/>`;
-        // Göz çerçevesi tek path (evenodd): ortası delik, şeffaf arka planda da doğru görünür
-        const rrPath = (x, y, w, h, r) =>
-          `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+        const k = o.eyeShape === "square" ? 0 : 1;
         let eyeSvg = "";
         for (const e of eyes) {
           const ex = pos(e.c),
             ey = pos(e.r);
           eyeSvg +=
-            `<path d="${rrPath(ex, ey, 7 * cell, 7 * cell, cell * 2.2)}${rrPath(ex + cell, ey + cell, 5 * cell, 5 * cell, cell * 1.6)}" fill="${o.eyeColor}" fill-rule="evenodd"/>` +
-            rr(
-              ex + 2 * cell,
-              ey + 2 * cell,
-              3 * cell,
-              3 * cell,
-              cell * 1.1,
-              o.dotColor,
-            );
+            `<path d="${rrPath(ex, ey, 7 * cell, 7 * cell, cell * 2.2 * k)}${rrPath(ex + cell, ey + cell, 5 * cell, 5 * cell, cell * 1.6 * k)}" fill="${o.eyeColor}" fill-rule="evenodd"/>` +
+            `<path d="${rrPath(ex + 2 * cell, ey + 2 * cell, 3 * cell, 3 * cell, cell * 1.1 * k)}" fill="${o.pupilColor}"/>`;
         }
 
         let logoSvg = "";
         if (logoR) {
-          const ringR = logoR * (1 + LOGO_PADDING);
-          const ring = o.transparent
-            ? ""
-            : `<circle cx="${center}" cy="${center}" r="${ringR.toFixed(2)}" fill="${o.bgColor}"/>`;
-          logoSvg = `${ring}
-      <defs><clipPath id="logoClip"><circle cx="${center}" cy="${center}" r="${logoR.toFixed(2)}"/></clipPath></defs>
-      <image href="${o.logo}" x="${(center - logoR).toFixed(2)}" y="${(center - logoR).toFixed(2)}" width="${(logoR * 2).toFixed(2)}" height="${(logoR * 2).toFixed(2)}" clip-path="url(#logoClip)" preserveAspectRatio="xMidYMid slice"/>`;
+          const ring =
+            o.logoRing && !o.transparent
+              ? shapeEl(o.logoShape, ringR, `fill="${o.bgColor}"`)
+              : "";
+          logoSvg = `${ring}<image href="${o.logo}" x="${(center - logoR).toFixed(2)}" y="${(center - logoR).toFixed(2)}" width="${(logoR * 2).toFixed(2)}" height="${(logoR * 2).toFixed(2)}" clip-path="url(#logoClip)" preserveAspectRatio="xMidYMid slice"/>`;
         }
 
+        // Erişilebilirlik: başlık ve açıklama (role=img + aria-labelledby)
+        const titleId = o.title ? "qr-title" : "";
+        const descId = o.alt ? "qr-desc" : "";
+        const a11y =
+          titleId || descId
+            ? ` role="img" aria-labelledby="${[titleId, descId].filter(Boolean).join(" ")}"`
+            : "";
+        const size = o.scalable ? "" : ` width="${o.size}" height="${o.size}"`;
+        const bg = o.transparent
+          ? ""
+          : `<rect width="${o.size}" height="${o.size}" fill="${o.bgColor}"/>`;
         return (
-          `<svg xmlns="http://www.w3.org/2000/svg" width="${o.size}" height="${o.size}" viewBox="0 0 ${o.size} ${o.size}">` +
-          (o.transparent
-            ? ""
-            : `<rect width="${o.size}" height="${o.size}" fill="${o.bgColor}"/>`) +
+          `<svg xmlns="http://www.w3.org/2000/svg"${size} viewBox="0 0 ${o.size} ${o.size}"${a11y}>` +
+          (o.title ? `<title id="qr-title">${esc(o.title)}</title>` : "") +
+          (o.alt ? `<desc id="qr-desc">${esc(o.alt)}</desc>` : "") +
+          (defs ? `<defs>${defs}</defs>` : "") +
+          bg +
           `<g>${dots}</g>${eyeSvg}${logoSvg}</svg>`
         );
       }
@@ -263,17 +536,112 @@
 
       // ---- Arayüz ----
       const $ = (id) => document.getElementById(id);
+      const DEFAULT_COLORS = ["#1e3a8a", "#db2777"];
+      const PRESETS = {
+        original: ["#FFA500", "#FF0000", "#008000", "#FFFF00"],
+        ocean: ["#0ea5e9", "#2563eb", "#1e3a8a", "#14b8a6"],
+        sunset: ["#f97316", "#ef4444", "#db2777", "#7c3aed"],
+      };
+      const MAX_COLORS = 12;
       let logoData = null,
         lastSvg = "";
 
-      function render() {
-        $("ratioVal").textContent = $("logoRatio").value;
+      // Kodlama modu "Otomatik" ise veriye en uygun modu seç
+      function pickMode(data, mode) {
+        if (mode !== "auto") return mode;
+        if (/^[0-9]+$/.test(data)) return "Numeric";
+        if (/^[0-9A-Z $%*+\-./:]+$/.test(data)) return "Alphanumeric";
+        return "Byte";
+      }
+
+      // Renk listesi satırları
+      function addRow(color) {
+        const row = document.createElement("div");
+        row.className = "colorRow";
+        row.innerHTML = `<input type="color" value="${color}" /><button type="button" class="secondary">Sil</button>`;
+        row.querySelector("button").onclick = () => {
+          row.remove();
+          updateRowButtons();
+          render();
+        };
+        $("colorList").appendChild(row);
+      }
+      function setColors(colors) {
+        $("colorList").innerHTML = "";
+        colors.forEach(addRow);
+        updateRowButtons();
+      }
+      function updateRowButtons() {
+        const count = $("colorList").children.length;
+        $("colorList")
+          .querySelectorAll("button")
+          .forEach((b) => (b.disabled = count <= 1));
+        $("addColor").disabled = count >= MAX_COLORS;
+      }
+      const readColors = () =>
+        [...$("colorList").querySelectorAll('input[type="color"]')].map(
+          (i) => i.value,
+        );
+
+      function options() {
         const data = $("data").value.trim();
+        return {
+          data,
+          mode: pickMode(data, $("mode").value),
+          ecl: $("ecl").value,
+          typeNumber: +$("typeNumber").value,
+          size: +$("size").value,
+          margin: +$("margin").value,
+          dotShape: $("dotShape").value,
+          dotScale: $("dotScale").value / 100,
+          eyeShape: $("eyeShape").value,
+          eyeColor: $("eyeColor").value,
+          pupilColor: $("pupilColor").value,
+          colorMode: $("colorMode").value,
+          dotColor: $("dotColor").value,
+          colors: readColors(),
+          angle: +$("angle").value,
+          distribution: $("distribution").value,
+          seed: Math.max(1, Math.floor(+$("seed").value || 1)),
+          bgColor: $("bgColor").value,
+          transparent: $("transparent").checked,
+          logo: logoData,
+          logoRatio: $("logoRatio").value / 100,
+          logoShape: $("logoShape").value,
+          logoRing: $("logoRing").checked,
+          alt: $("alt").value.trim(),
+          title: $("title").value.trim(),
+          scalable: $("scalable").checked,
+        };
+      }
+
+      function setDownloads(enabled) {
+        $("dlPng").disabled =
+          $("dlJpg").disabled =
+          $("dlSvg").disabled =
+            !enabled;
+      }
+
+      function render() {
+        $("marginVal").textContent = $("margin").value;
+        $("dotScaleVal").textContent = $("dotScale").value;
+        $("angleVal").textContent = $("angle").value;
+        $("logoRatioVal").textContent = $("logoRatio").value;
+
+        const cm = $("colorMode").value;
+        $("solidBox").hidden = cm !== "solid";
+        $("listBox").hidden = cm === "solid";
+        $("angleBox").hidden = cm !== "linear";
+        $("paletteBox").hidden = cm !== "palette";
+        $("seedBox").hidden = $("distribution").value !== "random";
+
         $("msg").textContent = "";
         lastSvg = "";
         $("out").innerHTML = "";
-        $("dlPng").disabled = $("dlSvg").disabled = true;
-        if (!data) {
+        setDownloads(false);
+
+        const o = options();
+        if (!o.data) {
           $("msg").textContent = "Veri boş olamaz.";
           return;
         }
@@ -283,23 +651,16 @@
           return;
         }
         try {
-          lastSvg = buildSvg({
-            data,
-            size: +$("size").value,
-            dotType: $("dotType").value,
-            dotColor: $("dotColor").value,
-            eyeColor: $("eyeColor").value,
-            bgColor: $("bgColor").value,
-            transparent: $("transparent").checked,
-            usePalette: $("usePalette").checked,
-            logo: logoData,
-            logoRatio: $("logoRatio").value / 100,
-          });
+          lastSvg = buildSvg(o);
           $("out").innerHTML = lastSvg;
-          $("dlPng").disabled = $("dlSvg").disabled = false;
+          setDownloads(true);
         } catch (e) {
-          $("msg").textContent =
-            "Veri QR koda sığmadı. Daha kısa bir metin dene.";
+          const text = String(e);
+          $("msg").textContent = /overflow/.test(text)
+            ? "Veri seçilen sürüm ve hata düzeltmeye sığmadı. Sürümü Otomatik yap veya hata düzeltmeyi düşür."
+            : /illegal char/.test(text)
+              ? "Veri seçilen kodlama moduna uymuyor (ör. Sayısal modda harf var). Modu Otomatik yap."
+              : "QR oluşturulamadı: " + text;
         }
       }
 
@@ -311,6 +672,31 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
+      // SVG'yi belirtilen boyutta canvas'a çizip PNG/JPG olarak indir
+      function rasterize(type, name) {
+        if (!lastSvg) return;
+        const size = +$("size").value;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          // JPG şeffaflığı desteklemez: arka plan rengiyle doldur
+          if (type === "image/jpeg") {
+            ctx.fillStyle = $("bgColor").value;
+            ctx.fillRect(0, 0, size, size);
+          }
+          ctx.drawImage(img, 0, 0, size, size);
+          canvas.toBlob(
+            (blob) => download(URL.createObjectURL(blob), name),
+            type,
+            0.92,
+          );
+        };
+        img.src =
+          "data:image/svg+xml;charset=utf-8," + encodeURIComponent(lastSvg);
+      }
+
       $("dlSvg").onclick = () => {
         if (!lastSvg) return;
         download(
@@ -318,23 +704,8 @@
           "qr.svg",
         );
       };
-
-      $("dlPng").onclick = () => {
-        if (!lastSvg) return;
-        const size = +$("size").value;
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = canvas.height = size;
-          canvas.getContext("2d").drawImage(img, 0, 0, size, size);
-          canvas.toBlob(
-            (blob) => download(URL.createObjectURL(blob), "qr.png"),
-            "image/png",
-          );
-        };
-        img.src =
-          "data:image/svg+xml;charset=utf-8," + encodeURIComponent(lastSvg);
-      };
+      $("dlPng").onclick = () => rasterize("image/png", "qr.png");
+      $("dlJpg").onclick = () => rasterize("image/jpeg", "qr.jpg");
 
       $("logo").addEventListener("change", (e) => {
         const file = e.target.files[0];
@@ -357,7 +728,37 @@
         render();
       };
 
+      $("preset").addEventListener("change", () => {
+        const p = PRESETS[$("preset").value];
+        if (p) setColors(p);
+        render();
+      });
+
+      $("addColor").onclick = () => {
+        if ($("colorList").children.length >= MAX_COLORS) return;
+        addRow("#888888");
+        updateRowButtons();
+        render();
+      };
+
+      $("reset").onclick = () => {
+        $("form").reset();
+        setColors(DEFAULT_COLORS);
+        logoData = null;
+        render();
+      };
+
+      // Sürüm seçeneklerini doldur (Otomatik + 1..40)
+      $("typeNumber").innerHTML =
+        '<option value="0" selected>Otomatik</option>' +
+        Array.from(
+          { length: 40 },
+          (_, i) => `<option value="${i + 1}">${i + 1}</option>`,
+        ).join("");
+
+      setColors(DEFAULT_COLORS);
       $("form").addEventListener("input", render);
+      $("form").addEventListener("change", render);
       render();
     </script>
   </body>
