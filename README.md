@@ -8,6 +8,22 @@ Node.js ile PNG formatında QR kod üreten küçük bir araç. Noktalı veya kar
 npm install
 ```
 
+## Tarayıcıda kullanım (index.html)
+
+`index.html` dosyasını tarayıcıda açman yeterli; kurulum gerektirmez. QR kütüphanesi CDN'den (jsDelivr) yüklendiği için ilk açılışta internet bağlantısı gerekir.
+
+1. Veriyi (metin veya URL) yaz.
+2. Nokta şekli, renk paleti, nokta/göz/arka plan renkleri ve boyutu seç.
+3. İstersen **Arka planı şeffaf yap** kutusunu işaretle.
+4. İstersen bir logo dosyası seç ve **Logo boyutu** kaydırıcısıyla boyutunu ayarla. **Logoyu kaldır** ile logoyu silebilirsin.
+5. Her değişiklikte önizleme güncellenir. Beğenince **PNG indir** veya **SVG indir** ile kaydet.
+
+Notlar:
+
+- Şeffaf arka plan yalnızca indirilen dosyalarda görünür; önizleme her zaman beyaz kart üzerinde gösterilir.
+- Veri çok uzunsa QR koda sığmayabilir; uyarı mesajı çıkar, daha kısa bir metin dene.
+- PNG boyutu, seçilen "Boyut" değeriyle aynıdır (512, 1024 veya 2048 px).
+
 ## Komut satırı kullanımı
 
 ```bash
