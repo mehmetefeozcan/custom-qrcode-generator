@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QR Generator</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 0;
+        background: #f4f4f5;
+        color: #111;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 24px;
+      }
+      @media (max-width: 720px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+      form,
+      .preview {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        margin-top: 12px;
+      }
+      input[type="text"],
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px;
+        margin-top: 4px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      input[type="range"] {
+        width: 100%;
+      }
+      input[type="color"] {
+        width: 48px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        background: none;
+        vertical-align: middle;
+      }
+      .preview {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      #out {
+        width: 100%;
+        max-width: 480px;
+      }
+      #out svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
+      }
+      button {
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 6px;
+        background: #111;
+        color: #fff;
+        cursor: pointer;
+        margin-top: 12px;
+      }
+      button.secondary {
+        background: #e4e4e7;
+        color: #111;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .msg {
+        color: #b91c1c;
+        font-size: 14px;
+        min-height: 1em;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form id="form">
+        <label
+          >Veri (metin / URL)
+          <input type="text" id="data" value="https://google.com" />
+        </label>
+        <label
+          >Nokta şekli
+          <select id="dotType">
+            <option value="dot">Yuvarlak</option>
+            <option value="square">Kare</option>
+          </select>
+        </label>
+        <label
+          ><input type="checkbox" id="usePalette" /> Renk paleti kullan</label
+        >
+        <label
+          >Nokta rengi <input type="color" id="dotColor" value="#000000"
+        /></label>
+        <label
+          >Göz rengi <input type="color" id="eyeColor" value="#000000"
+        /></label>
+        <label
+          >Arka plan <input type="color" id="bgColor" value="#ffffff"
+        /></label>
+        <label
+          ><input type="checkbox" id="transparent" /> Arka planı şeffaf
+          yap</label
+        >
+        <label
+          >Boyut
+          <select id="size">
+            <option value="512">512 px</option>
+            <option value="1024" selected>1024 px</option>
+            <option value="2048">2048 px</option>
+          </select>
+        </label>
+        <label
+          >Logo
+          <input type="file" id="logo" accept="image/*" />
+        </label>
+        <label
+          >Logo boyutu: <span id="ratioVal">22</span>%
+          <input type="range" id="logoRatio" min="10" max="30" value="22" />
+        </label>
+        <button type="button" class="secondary" id="clearLogo">
+          Logoyu kaldır
+        </button>
+      </form>
+
+      <section class="preview">
+        <div id="out"></div>
+        <p class="msg" id="msg"></p>
+        <div class="buttons">
+          <button type="button" id="dlPng" disabled>PNG indir</button>
+          <button type="button" class="secondary" id="dlSvg" disabled>
+            SVG indir
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+    <script>
+      // SVG-START
+      const DOT_PALETTE = ["#FFA500", "#FF0000", "#008000", "#FFFF00"];
+      const DOT_SCALE = 0.78,
+        LOGO_PADDING = 0.18,
+        MARGIN = 4;
+
+      // o: { data, size, dotType, dotColor, eyeColor, bgColor, usePalette, logo (data URL|null), logoRatio }
+      function buildSvg(o) {
+        const qr = qrcode(0, "H");
+        qr.addData(o.data);
+        qr.make();
+        const count = qr.getModuleCount();
+        const cell = o.size / (count + MARGIN * 2);
+        const offset = MARGIN * cell;
+        const coord = (p) => offset + p * cell + cell / 2;
+        const pos = (p) => offset + p * cell;
+        const center = o.size / 2;
+
+        const logoR = o.logo ? (o.size * o.logoRatio) / 2 : 0;
+        const clearR = logoR ? logoR * (1 + LOGO_PADDING) + cell * 0.5 : 0;
+        const eyes = [
+          { r: 0, c: 0 },
+          { r: 0, c: count - 7 },
+          { r: count - 7, c: 0 },
+        ];
+        const inEye = (r, c) =>
+          eyes.some((e) => r >= e.r && r < e.r + 7 && c >= e.c && c < e.c + 7);
+        const underLogo = (r, c) => {
+          if (!logoR) return false;
+          const dx = coord(c) - center,
+            dy = coord(r) - center;
+          return Math.sqrt(dx * dx + dy * dy) <= clearR;
+        };
+
+        let dots = "",
+          idx = 0;
+        const s = cell * DOT_SCALE,
+          half = s / 2;
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (!qr.isDark(r, c) || inEye(r, c) || underLogo(r, c)) continue;
+            const color = o.usePalette
+              ? DOT_PALETTE[idx % DOT_PALETTE.length]
+              : o.dotColor;
+            const x = coord(c),
+              y = coord(r);
+            dots +=
+              o.dotType === "square"
+                ? `<rect x="${(x - half).toFixed(2)}" y="${(y - half).toFixed(2)}" width="${s.toFixed(2)}" height="${s.toFixed(2)}" fill="${color}"/>`
+                : `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${half.toFixed(2)}" fill="${color}"/>`;
+            idx++;
+          }
+        }
+
+        const rr = (x, y, w, h, rx, fill) =>
+          `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${rx.toFixed(2)}" fill="${fill}"/>`;
+        // Göz çerçevesi tek path (evenodd): ortası delik, şeffaf arka planda da doğru görünür
+        const rrPath = (x, y, w, h, r) =>
+          `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+        let eyeSvg = "";
+        for (const e of eyes) {
+          const ex = pos(e.c),
+            ey = pos(e.r);
+          eyeSvg +=
+            `<path d="${rrPath(ex, ey, 7 * cell, 7 * cell, cell * 2.2)}${rrPath(ex + cell, ey + cell, 5 * cell, 5 * cell, cell * 1.6)}" fill="${o.eyeColor}" fill-rule="evenodd"/>` +
+            rr(
+              ex + 2 * cell,
+              ey + 2 * cell,
+              3 * cell,
+              3 * cell,
+              cell * 1.1,
+              o.dotColor,
+            );
+        }
+
+        let logoSvg = "";
+        if (logoR) {
+          const ringR = logoR * (1 + LOGO_PADDING);
+          const ring = o.transparent
+            ? ""
+            : `<circle cx="${center}" cy="${center}" r="${ringR.toFixed(2)}" fill="${o.bgColor}"/>`;
+          logoSvg = `${ring}
+      <defs><clipPath id="logoClip"><circle cx="${center}" cy="${center}" r="${logoR.toFixed(2)}"/></clipPath></defs>
+      <image href="${o.logo}" x="${(center - logoR).toFixed(2)}" y="${(center - logoR).toFixed(2)}" width="${(logoR * 2).toFixed(2)}" height="${(logoR * 2).toFixed(2)}" clip-path="url(#logoClip)" preserveAspectRatio="xMidYMid slice"/>`;
+        }
+
+        return (
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${o.size}" height="${o.size}" viewBox="0 0 ${o.size} ${o.size}">` +
+          (o.transparent
+            ? ""
+            : `<rect width="${o.size}" height="${o.size}" fill="${o.bgColor}"/>`) +
+          `<g>${dots}</g>${eyeSvg}${logoSvg}</svg>`
+        );
+      }
+      // SVG-END
+
+      // ---- Arayüz ----
+      const $ = (id) => document.getElementById(id);
+      let logoData = null,
+        lastSvg = "";
+
+      function render() {
+        $("ratioVal").textContent = $("logoRatio").value;
+        const data = $("data").value.trim();
+        $("msg").textContent = "";
+        lastSvg = "";
+        $("out").innerHTML = "";
+        $("dlPng").disabled = $("dlSvg").disabled = true;
+        if (!data) {
+          $("msg").textContent = "Veri boş olamaz.";
+          return;
+        }
+        if (typeof qrcode === "undefined") {
+          $("msg").textContent =
+            "QR kütüphanesi yüklenemedi (internet bağlantısını kontrol et).";
+          return;
+        }
+        try {
+          lastSvg = buildSvg({
+            data,
+            size: +$("size").value,
+            dotType: $("dotType").value,
+            dotColor: $("dotColor").value,
+            eyeColor: $("eyeColor").value,
+            bgColor: $("bgColor").value,
+            transparent: $("transparent").checked,
+            usePalette: $("usePalette").checked,
+            logo: logoData,
+            logoRatio: $("logoRatio").value / 100,
+          });
+          $("out").innerHTML = lastSvg;
+          $("dlPng").disabled = $("dlSvg").disabled = false;
+        } catch (e) {
+          $("msg").textContent =
+            "Veri QR koda sığmadı. Daha kısa bir metin dene.";
+        }
+      }
+
+      function download(url, name) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      $("dlSvg").onclick = () => {
+        if (!lastSvg) return;
+        download(
+          URL.createObjectURL(new Blob([lastSvg], { type: "image/svg+xml" })),
+          "qr.svg",
+        );
+      };
+
+      $("dlPng").onclick = () => {
+        if (!lastSvg) return;
+        const size = +$("size").value;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = size;
+          canvas.getContext("2d").drawImage(img, 0, 0, size, size);
+          canvas.toBlob(
+            (blob) => download(URL.createObjectURL(blob), "qr.png"),
+            "image/png",
+          );
+        };
+        img.src =
+          "data:image/svg+xml;charset=utf-8," + encodeURIComponent(lastSvg);
+      };
+
+      $("logo").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) {
+          logoData = null;
+          render();
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          logoData = reader.result;
+          render();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      $("clearLogo").onclick = () => {
+        logoData = null;
+        $("logo").value = "";
+        render();
+      };
+
+      $("form").addEventListener("input", render);
+      render();
+    </script>
+  </body>
+</html>
